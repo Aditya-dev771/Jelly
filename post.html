@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blog | Jelly</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<style>
+body{margin:0;background:#fff;color:#17151F;font-family:Inter,system-ui,sans-serif;line-height:1.7;font-size:18px}
+a{color:#4A2FC9}a:hover{color:#2E1A8C}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.2}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+header.top{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:20px 0;font-size:16px;line-height:1.5}
+.logo{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:26px;color:#17151F;text-decoration:none}
+.logo span{color:#5B3FD9}
+nav{display:flex;flex-wrap:wrap;gap:24px;align-items:center;font-weight:500;font-size:15px}
+nav a{color:#3D3A47;text-decoration:none}
+nav a.on{color:#5B3FD9}
+nav a.cta{background:#5B3FD9;color:#fff;padding:12px 20px;border-radius:999px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center}
+article{max-width:720px;margin:0 auto;padding:56px 0 96px}
+.back{font-size:15px;font-weight:600;text-decoration:none}
+.meta{color:#5C5968;font-size:15px;margin:24px 0 8px}
+article h1{font-size:clamp(34px,5vw,52px);margin:0 0 32px}
+.body h2{font-size:30px;margin:48px 0 12px}
+.body h3{font-size:23px;margin:36px 0 8px}
+.body p,.body ul,.body ol{margin:0 0 20px}
+.body img{max-width:100%;height:auto;border-radius:12px}
+.body blockquote{margin:24px 0;padding:4px 0 4px 20px;border-left:3px solid #5B3FD9;color:#3D3A47}
+.body code{background:#F1EEFF;padding:2px 6px;border-radius:6px;font-size:.9em}
+.hire{margin-top:56px;background:#F7F5FC;border-radius:20px;padding:28px;font-size:17px}
+.hire a{font-weight:600}
+footer{border-top:1px solid #E4E0F0;padding:24px 0 40px;font-size:14px;color:#5C5968}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<a class="logo" href="index.html">Jelly<span>.</span></a>
+<nav aria-label="Main">
+<a href="index.html#services">Services</a>
+<a href="index.html#process">How it works</a>
+<a href="blog.html" class="on">Blog</a>
+<a href="index.html#contact" class="cta">Hire me</a>
+</nav>
+</header>
+
+<article>
+<a class="back" href="blog.html">&larr; All posts</a>
+<p class="meta" id="meta"></p>
+<h1 id="title">Loading…</h1>
+<div class="body" id="body"></div>
+<div class="hire">Need writing like this for your business? <a href="index.html#contact">Hire me</a>.</div>
+</article>
+
+<footer>Jelly, freelance writer</footer>
+</div>
+
+<script>
+(function () {
+  var slug = new URLSearchParams(location.search).get('p') || '';
+  var titleEl = document.getElementById('title'), bodyEl = document.getElementById('body'), metaEl = document.getElementById('meta');
+  function fail() { titleEl.textContent = 'Post not found'; bodyEl.innerHTML = '<p><a href="blog.html">See all posts</a></p>'; }
+  if (!/^[a-z0-9-]+$/.test(slug)) { fail(); return; }
+  fetch('posts/posts.json', { cache: 'no-store' })
+    .then(function (r) { return r.json(); })
+    .then(function (posts) {
+      var p = posts.filter(function (x) { return x.slug === slug; })[0];
+      if (!p) { fail(); return; }
+      titleEl.textContent = p.title;
+      document.title = p.title + ' | Jelly';
+      var d = new Date(p.date + 'T00:00:00');
+      metaEl.textContent = isNaN(d) ? (p.date || '') : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+      return fetch('posts/' + slug + '.md', { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw 0; return r.text(); })
+        .then(function (md) { bodyEl.innerHTML = DOMPurify.sanitize(marked.parse(md)); });
+    })
+    .catch(fail);
+})();
+</script>
+</body>
+</html>

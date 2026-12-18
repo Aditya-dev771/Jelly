@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blog | Jelly</title>
+<meta name="description" content="Articles and writing tips from Jelly, freelance writer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff;color:#17151F;font-family:Inter,system-ui,sans-serif;line-height:1.55;font-size:16px}
+a{color:#4A2FC9}a:hover{color:#2E1A8C}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+header.top{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:20px 0}
+.logo{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:26px;color:#17151F;text-decoration:none}
+.logo span{color:#5B3FD9}
+nav{display:flex;flex-wrap:wrap;gap:24px;align-items:center;font-weight:500;font-size:15px}
+nav a{color:#3D3A47;text-decoration:none}
+nav a.on{color:#5B3FD9}
+nav a.cta{background:#5B3FD9;color:#fff;padding:12px 20px;border-radius:999px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center}
+.intro{padding:64px 0 40px;display:flex;flex-direction:column;gap:12px}
+.intro h1{margin:0;font-size:clamp(40px,6vw,64px);line-height:1.05}
+.intro p{margin:0;font-size:19px;color:#4B4857;max-width:620px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px;padding-bottom:96px}
+.card{border:1px solid #E4E0F0;border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:12px;text-decoration:none;color:inherit;transition:border-color .2s}
+.card:hover{border-color:#5B3FD9}
+.card time{font-size:14px;color:#5C5968}
+.card h2{margin:0;font-size:24px;line-height:1.2;color:#17151F}
+.card p{margin:0;color:#4B4857;flex-grow:1}
+.card .more{font-weight:600;color:#5B3FD9}
+.empty{color:#5C5968;padding-bottom:96px}
+footer{border-top:1px solid #E4E0F0;padding:24px 0 40px;font-size:14px;color:#5C5968}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<a class="logo" href="index.html">Jelly<span>.</span></a>
+<nav aria-label="Main">
+<a href="index.html#services">Services</a>
+<a href="index.html#process">How it works</a>
+<a href="blog.html" class="on" aria-current="page">Blog</a>
+<a href="index.html#contact" class="cta">Hire me</a>
+</nav>
+</header>
+
+<section class="intro">
+<h1>Blog</h1>
+<p>Articles, writing tips and things I am learning as a freelance writer.</p>
+</section>
+
+<main id="posts" class="grid" aria-live="polite"></main>
+
+<footer>Jelly, freelance writer</footer>
+</div>
+
+<script>
+(function () {
+  var box = document.getElementById('posts');
+  function esc(t) { var d = document.createElement('div'); d.textContent = t || ''; return d.innerHTML; }
+  function nice(d) {
+    var x = new Date(d + 'T00:00:00');
+    return isNaN(x) ? esc(d) : x.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  fetch('posts/posts.json', { cache: 'no-store' })
+    .then(function (r) { return r.json(); })
+    .then(function (posts) {
+      posts.sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
+      if (!posts.length) { box.outerHTML = '<p class="empty">No posts yet. Check back soon.</p>'; return; }
+      box.innerHTML = posts.map(function (p) {
+        return '<a class="card" href="post.html?p=' + encodeURIComponent(p.slug) + '">' +
+          '<time datetime="' + esc(p.date) + '">' + nice(p.date) + '</time>' +
+          '<h2>' + esc(p.title) + '</h2>' +
+          '<p>' + esc(p.excerpt) + '</p>' +
+          '<span class="more">Read post</span></a>';
+      }).join('');
+    })
+    .catch(function () { box.outerHTML = '<p class="empty">Posts could not load. Please refresh the page.</p>'; });
+})();
+</script>
+</body>
+</html>
